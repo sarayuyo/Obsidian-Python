@@ -2,7 +2,7 @@
 import pykakasi
 import re
 
-# 初始化
+
 kks = pykakasi.kakasi()
 text = '''
 ・キープード・消費は美徳3Ｃモデルチェンジ「若さへの志向モーレツ社員「速さ」志向より大きく・より高く健康志向精深志向それぞれの時代には固有の強迫観念」とでもいうべきものがある。ファシズムの熱狂ほどではないが、かといってただちに移ろいゆく時代の趣味・好悪ほど軽くもない。その時代を生きる人々の志向を無意識のうちに微妙に動かし方向づけているような時代の精神・心性を強迫観念と呼び、高度成長の時代のそれを思い起こしてみよう。
@@ -44,13 +44,11 @@ text = '''
 '''
 result = kks.convert(text)
 
-# 构造 原文 -> 平假名 字典
 orig_to_hira = [
     (item['orig'], item['hira'])
     for item in result
 ]
 
-# ========== 以下是你原来的比较函数，保持不变 ==========
 def find_common_suffix(s1:str, s2:str)-> str:
     i, j = len(s1)-1, len(s2)-1
     common = []
@@ -63,26 +61,26 @@ def find_common_suffix(s1:str, s2:str)-> str:
 
 def compare(orig:str, hira:str):
     if orig == '\n':
-        return orig  # 保持换行符不变
+        return orig  
     if orig == hira:
-        return orig  # 完全相同，返回其一即可
+        return orig  
     suffix = find_common_suffix(orig, hira)
     if not suffix:
-        return f'{{{orig}|{hira}}}'  # 没有公共部分，返回两者对比
+        return f'{{{orig}|{hira}}}' 
     else:
         orig_without_suffix = orig[:-len(suffix)]
         hira_without_suffix = hira[:-len(suffix)]
         if orig_without_suffix == hira_without_suffix:
-            return orig_without_suffix  # 如果除去后缀后相同，返回其一
+            return orig_without_suffix  
         else:
             return f'{{{orig_without_suffix}|{hira_without_suffix}}}{suffix}'
 
-# ========== 核心：将所有 compare 结果连成一个字符串 ==========
-final_str = ''  # 用于保存最终拼接结果
+
+final_str = '' 
 
 for key, value in orig_to_hira:
-    processed = compare(key, value)  # 得到处理后的字符串，比如 "{原文|平假名}" 或 "原文"
-    final_str += processed  # 直接拼接
+    processed = compare(key, value)  
+    final_str += processed  
 pattern1 = r'。\n。\n。'
 pattern2 = r'、\n、\n、'
 pattern3 = r'」\n」\n」'
@@ -93,5 +91,6 @@ final_str = re.sub(pattern2, '、\n\n', final_str)
 
 
 # 输出最终拼接结果
-with open(r'D:\\v\\ob\\NO.1\\日语注音\\output.md', 'w', encoding='utf-8') as f:
+with open(r'D:\\v\\ob\\NO.1\\output.md', 'w', encoding='utf-8') as f:
+
     f.write(final_str)
